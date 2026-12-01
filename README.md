@@ -56,3 +56,18 @@ Install CUDA-enabled PyTorch, NumPy, Matplotlib, Pillow and Jupyter. Place the o
 ## Limitations
 
 The dimensionality ratio is not a measured file compression ratio. Only five test images were evaluated, and all recorded runs reached the epoch limit. Results are from the original experiment.
+
+## Recorded results visualization
+
+![Recorded experiment comparison](figures/recorded_results.svg)
+
+## Dataset configuration and validation checks
+
+Set `PROJECT_DATA_DIR` to the directory containing the input data; `data/` is the standard location (legacy paths remain supported where applicable). Run from the repository root.
+
+```bash
+pip install -r requirements.txt
+python -m pytest -q
+```
+
+Tests validate notebook syntax and selected numerical/model behavior without full dataset training.
