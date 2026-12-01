@@ -1,14 +1,58 @@
-# Image Compression from Scratch
+# Image Compression with a Neural Network from Scratch
 
-Block-based grayscale image reconstruction using a three-layer neural network with explicitly implemented forward propagation and backpropagation.
+Block-based grayscale image reconstruction using a shallow autoencoder with explicitly implemented forward propagation, backpropagation and SGD. PyTorch is used for CUDA tensor operations, without autograd or built-in optimizers.
 
-## Experiments
-- Hidden widths: 4, 16 and 32.
-- Block sizes: 4×4, 8×8 and 16×16.
-- Standard SGD versus momentum SGD.
+## Dataset and preprocessing
 
-## Recorded results
-For the 8×8, 16-hidden-unit comparison, momentum increased mean PSNR from 21.76 to 27.40 dB. The highest PSNR of 29.12 dB used a 1:1 dimensional ratio, not compression.
+- 91 source images: 77 training and 14 validation; 5 independent test images.
+- Grayscale images resized to 256 × 256 and normalized to [0, 1].
+- Non-overlapping image blocks are flattened, reconstructed and reassembled.
+- Image-level splitting is performed before block extraction.
 
-## Run
-Install the notebook dependencies and supply the original training and test grayscale images in the directories specified in `image_compression.ipynb`. Run all cells to reproduce the experiments. Source images are not included.
+## Architecture and training
+
+`Input block → Sigmoid encoder → Latent representation → Sigmoid decoder`
+
+| Parameter | Value |
+|---|---|
+| Loss | MSE |
+| Learning rate | 0.35 |
+| Batch size | 512 |
+| Maximum epochs | 100 |
+| Momentum | 0 or 0.9 |
+| Early-stopping patience | 12 |
+
+## Experimental results
+
+### Hidden width — 8 × 8 blocks
+
+| Hidden units | Dimensionality ratio | Test PSNR (dB) |
+|---|---:|---:|
+| 4 | 16:1 | 21.018 |
+| 16 | 4:1 | 21.760 |
+| 32 | 2:1 | 21.819 |
+
+### Block size — 16 hidden units
+
+| Block size | Dimensionality ratio | Test PSNR (dB) |
+|---|---:|---:|
+| 4 × 4 | 1:1 | 29.122 |
+| 8 × 8 | 4:1 | 21.760 |
+| 16 × 16 | 16:1 | 15.087 |
+
+### Effect of momentum — 8 × 8 blocks
+
+| Optimizer | Validation MSE | Test PSNR (dB) |
+|---|---:|---:|
+| SGD | 0.012638 | 21.760 |
+| SGD + momentum | 0.005628 | 27.403 |
+
+Momentum improves mean test PSNR by 5.643 dB at the same epoch budget.
+
+## Getting started
+
+Install CUDA-enabled PyTorch, NumPy, Matplotlib, Pillow and Jupyter. Place the original JPG images in `data/TrainSet/` and `data/TestSet/`, then run [image_compression.ipynb](image_compression.ipynb). Source images and weights are not included.
+
+## Limitations
+
+The dimensionality ratio is not a measured file compression ratio. Only five test images were evaluated, and all recorded runs reached the epoch limit. Results are from the original experiment.
